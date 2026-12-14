@@ -1,37 +1,43 @@
 class Solution {
     public int splitArray(int[] nums, int k) {
-         int n = nums.length;
-         int low = Arrays.stream(nums).max().getAsInt();
-         int high = 0;
-         for(int piece:nums){
-            high += piece;
-         }
-         int ans = high;
-         while(low <= high){
-            int mid = low + (high - low)/2;
-            if(possible(nums,k,mid)){
-               ans = mid;
-               high = mid - 1;
-            }else{
-               low = mid + 1;
+
+        int low = 0;
+        int high = 0;
+
+        // Find minimum and maximum possible answers
+        for (int num : nums) {
+            low = Math.max(low, num);
+            high += num;
+        }
+
+        // Binary Search
+        while (low < high) {
+
+            int mid = low + (high - low) / 2;
+
+            int subarrays = 1;
+            int sum = 0;
+
+            // Greedy approach
+            for (int num : nums) {
+
+                if (sum + num <= mid) {
+                    sum += num;
+                } else {
+                    subarrays++;
+                    sum = num;
+                }
             }
-         }
-            return ans;
-    }
-    public boolean possible(int[] nums, int k, int mid){
-         int sub = 1;
-         int sum = 0;
-         for(int i = 0;i < nums.length;i++){
-            if(sum+ nums[i] > mid){
-                sub++;
-                sum = nums[i];
-            }else{
-                sum += nums[i];
+
+            if (subarrays <= k) {
+                high = mid;
+            } else {
+                low = mid + 1;
             }
-            if(sub > k){
-                return false;
-            }
-         }
-         return true;
+        }
+
+        return low;
     }
 }
+
+    
